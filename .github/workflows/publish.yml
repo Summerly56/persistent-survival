@@ -38,6 +38,7 @@ jobs:
       run: dotnet restore
 
     - name: Write displayed release version
+      continue-on-error: true
       shell: bash
       run: |
         set -euo pipefail
