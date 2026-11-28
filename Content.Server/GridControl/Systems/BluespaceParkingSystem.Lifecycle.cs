@@ -372,7 +372,7 @@ public sealed partial class BluespaceParkingSystem : SharedBluespaceParkingSyste
             var vector = gridPosition - _transform.GetWorldPosition(key);
 
             // Try Docking
-            var mapCoordinates = new MapCoordinates(unparkingState.Origin, mapId);
+            /*var mapCoordinates = new MapCoordinates(unparkingState.Origin, mapId);
             if (_mapping.TryFindGridAt(mapCoordinates, out var otherGridUid, out var otherGrid))
             {
                 Timer.Spawn(20, () =>
@@ -396,7 +396,7 @@ public sealed partial class BluespaceParkingSystem : SharedBluespaceParkingSyste
                         }
                     }
                 });
-            }
+            }*/
 
             // Play sound
             var audio = _audio.PlayPvs(_unparkingSound, mapGrid.Value);
