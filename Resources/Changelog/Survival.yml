@@ -69,3 +69,10 @@ Entries:
   id: 10
   time: '2026-11-16T22:44:16.0000000+00:00'
   url: https://github.com/Summerly56/persistent-survival/pull/67
+- author: Summerly56
+  changes:
+  - message: fixed some loud jukebox audio
+    type: Fix
+  id: 11
+  time: '2026-12-01T01:18:22.0000000+00:00'
+  url: https://github.com/Summerly56/persistent-survival/pull/71
