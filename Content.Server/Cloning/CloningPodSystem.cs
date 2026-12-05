@@ -4,6 +4,7 @@ using Content.Server.Cloning.Components;
 using Content.Server.DeviceLinking.Systems;
 using Content.Server.EUI;
 using Content.Server.Fluids.EntitySystems;
+using Content.Server.Implants;
 using Content.Server.Materials;
 using Content.Server.Popups;
 using Content.Server.Power.EntitySystems;
@@ -20,6 +21,7 @@ using Content.Shared.Emag.Components;
 using Content.Shared.Emag.Systems;
 using Content.Shared.Examine;
 using Content.Shared.GameTicking;
+using Content.Shared.Implants;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs.Systems;
@@ -31,6 +33,9 @@ using Robust.Shared.Containers;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using Content.Shared.StatusEffectNew;
+using Content.Shared.Atmos.Rotting;
+using Content.Shared.Movement.Systems;
 
 namespace Content.Server.Cloning;
 
@@ -57,6 +62,11 @@ public sealed partial class CloningPodSystem : EntitySystem
     [Dependency] private CloningSystem _cloning = default!;
     [Dependency] private EmagSystem _emag = default!;
     [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private SubdermalImplantSystem _subdermalImplant = default!;
+    [Dependency] private StatusEffectsSystem _statusEffects = default!;
+    [Dependency] private SharedRottingSystem _rotting = default!;
+    [Dependency] private MovementModStatusSystem _movementMod = default!;
+
 
     public readonly Dictionary<MindComponent, EntityUid> ClonesWaitingForMind = new();
     public readonly ProtoId<CloningSettingsPrototype> SettingsId = "CloningPod";
@@ -93,6 +103,29 @@ public sealed partial class CloningPodSystem : EntitySystem
         _mindSystem.TransferTo(mindId, entity, ghostCheckOverride: true, mind: mind);
         _mindSystem.UnVisit(mindId, mind);
         ClonesWaitingForMind.Remove(mind);
+        AddImplantToClone(entity);
+        AddStatusEffectToClone(entity);
+    }
+
+    //persistence 14
+    internal void AddImplantToClone(EntityUid targetEntity)
+    {
+        _subdermalImplant.AddImplant(targetEntity, "JobNetworkImplant");
+    }
+
+    //persistence 14
+    internal void AddStatusEffectToClone(EntityUid targetEntity)
+    {
+        TimeSpan sleepTime = TimeSpan.FromSeconds(180);
+        _statusEffects.TryAddStatusEffectDuration(targetEntity, "StatusEffectForcedSleeping", sleepTime);
+
+        TimeSpan drowsinessTime = TimeSpan.FromSeconds(480);
+        _statusEffects.TryAddStatusEffectDuration(targetEntity, "StatusEffectDrowsiness", drowsinessTime);
+
+        TimeSpan slownessTime = TimeSpan.FromSeconds(1380);
+
+        _movementMod.TryUpdateMovementSpeedModDuration(targetEntity, MovementModStatusSystem.CloningSlowdown, slownessTime, 0.7f);
+
     }
 
     private void HandleMindAdded(EntityUid uid, BeingClonedComponent clonedComponent, MindAddedMessage message)
@@ -180,6 +213,15 @@ public sealed partial class CloningPodSystem : EntitySystem
 
         // end of biomass checks
 
+        // persistence 14 rot check
+        if (_rotting.IsRotten(bodyToClone))
+        {
+            if (clonePod.ConnectedConsole != null)
+                _chatSystem.TrySendInGameICMessage(clonePod.ConnectedConsole.Value, Loc.GetString("cloning-console-rot-error"), InGameICChatType.Speak, false);
+            return false;
+        }
+        // end of persistence 14 rot check
+
         // genetic damage checks
         if (TryComp<DamageableComponent>(bodyToClone, out var damageable) &&
             _damageable.GetAllDamage((bodyToClone, damageable)).DamageDict.TryGetValue("Cellular", out var cellularDmg))
@@ -214,7 +256,10 @@ public sealed partial class CloningPodSystem : EntitySystem
         cloneMindReturn.Parent = uid;
         _containerSystem.Insert(mob.Value, clonePod.BodyContainer);
         ClonesWaitingForMind.Add(mind, mob.Value);
-        _euiManager.OpenEui(new AcceptCloningEui(mindEnt, mind, this), client);
+
+        //note, accept screen is removed due to the removal of ghost roles in persistence14, keeping this and AcceptCloningEui.cs for now in case an implemntation may require it for another use case
+        //_euiManager.OpenEui(new AcceptCloningEui(mindEnt, mind, this), client);
+        TransferMindToClone(mindEnt, mind);
 
         UpdateStatus(uid, CloningPodStatus.NoMind, clonePod);
         AddComp<ActiveCloningPodComponent>(uid);
