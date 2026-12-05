@@ -36,11 +36,16 @@ using Robust.Shared.Random;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.Atmos.Rotting;
 using Content.Shared.Movement.Systems;
+using Content.Shared.Humanoid;
+
 
 namespace Content.Server.Cloning;
 
 public sealed partial class CloningPodSystem : EntitySystem
 {
+    public static readonly EntProtoId ForcedSleepEffect = "StatusEffectForcedSleeping";
+    public static readonly EntProtoId DrowsinessEffect = "StatusEffectDrowsiness";
+    public static readonly EntProtoId JobNetworkImplant = "JobNetworkImplant";
     [Dependency] private DeviceLinkSystem _signalSystem = default!;
     [Dependency] private IPlayerManager _playerManager = null!;
     [Dependency] private EuiManager _euiManager = null!;
@@ -92,39 +97,34 @@ public sealed partial class CloningPodSystem : EntitySystem
         _signalSystem.EnsureSinkPorts(ent.Owner, ent.Comp.PodPort);
     }
 
-    internal void TransferMindToClone(EntityUid mindId, MindComponent mind)
+    internal void TransferMindToClone(EntityUid mindId, MindComponent mind, EntityUid targetEntity)
     {
-        if (!ClonesWaitingForMind.TryGetValue(mind, out var entity) ||
-            !Exists(entity) ||
-            !TryComp<MindContainerComponent>(entity, out var mindComp) ||
+        if (!TryComp<MindContainerComponent>(targetEntity, out var mindComp) ||
             mindComp.Mind != null)
             return;
 
-        _mindSystem.TransferTo(mindId, entity, ghostCheckOverride: true, mind: mind);
+        _mindSystem.TransferTo(mindId, targetEntity, ghostCheckOverride: true, mind: mind);
         _mindSystem.UnVisit(mindId, mind);
         ClonesWaitingForMind.Remove(mind);
-        AddImplantToClone(entity);
-        AddStatusEffectToClone(entity);
     }
 
     //persistence 14
-    internal void AddImplantToClone(EntityUid targetEntity)
+    private void AddImplantToClone(EntityUid targetEntity)
     {
-        _subdermalImplant.AddImplant(targetEntity, "JobNetworkImplant");
+        //wouldnt want sentient animals to get job implants now would we
+        if (!HasComp<HumanoidProfileComponent>(targetEntity))
+            return;
+        _subdermalImplant.AddImplant(targetEntity, JobNetworkImplant);
     }
 
     //persistence 14
-    internal void AddStatusEffectToClone(EntityUid targetEntity)
+    private void AddStatusEffectToClone(EntityUid targetEntity, float cloneSleepTime, float cloneDrowsyTime, float cloneSlownessTime, float cloneSlownessModifier)
     {
-        TimeSpan sleepTime = TimeSpan.FromSeconds(180);
-        _statusEffects.TryAddStatusEffectDuration(targetEntity, "StatusEffectForcedSleeping", sleepTime);
+        _statusEffects.TryAddStatusEffectDuration(targetEntity, ForcedSleepEffect, TimeSpan.FromSeconds(cloneSleepTime));
 
-        TimeSpan drowsinessTime = TimeSpan.FromSeconds(480);
-        _statusEffects.TryAddStatusEffectDuration(targetEntity, "StatusEffectDrowsiness", drowsinessTime);
+        _statusEffects.TryAddStatusEffectDuration(targetEntity, DrowsinessEffect, TimeSpan.FromSeconds(cloneDrowsyTime));
 
-        TimeSpan slownessTime = TimeSpan.FromSeconds(1380);
-
-        _movementMod.TryUpdateMovementSpeedModDuration(targetEntity, MovementModStatusSystem.CloningSlowdown, slownessTime, 0.7f);
+        _movementMod.TryUpdateMovementSpeedModDuration(targetEntity, MovementModStatusSystem.CloningSlowdown, TimeSpan.FromSeconds(cloneSlownessTime), cloneSlownessModifier);
 
     }
 
@@ -259,7 +259,14 @@ public sealed partial class CloningPodSystem : EntitySystem
 
         //note, accept screen is removed due to the removal of ghost roles in persistence14, keeping this and AcceptCloningEui.cs for now in case an implemntation may require it for another use case
         //_euiManager.OpenEui(new AcceptCloningEui(mindEnt, mind, this), client);
-        TransferMindToClone(mindEnt, mind);
+
+        ClonesWaitingForMind.TryGetValue(mind, out var entity);
+        if (mind != null && Exists(entity))
+        {
+            TransferMindToClone(mindEnt, mind, entity);
+            AddImplantToClone(entity);
+            AddStatusEffectToClone(entity, clonePod.CloneSleepTime, clonePod.CloneDrowsyTime, clonePod.CloneSlownessTime, clonePod.CloneSlownessModifier);
+        }
 
         UpdateStatus(uid, CloningPodStatus.NoMind, clonePod);
         AddComp<ActiveCloningPodComponent>(uid);

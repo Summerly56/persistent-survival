@@ -41,6 +41,30 @@ public sealed partial class CloningPodComponent : Component
     public float CloningTime = 30f;
 
     /// <summary>
+    /// The current amount of time it takes for the cloned body to be asleep
+    /// </summary>
+    [DataField]
+    public float CloneSleepTime = 180;
+
+    /// <summary>
+    /// The current amount of time it takes for the cloned body to be drowsy
+    /// </summary>
+    [DataField]
+    public float CloneDrowsyTime = 480;
+
+    /// <summary>
+    /// The current amount of time it takes for the cloned body to be slowed
+    /// </summary>
+    [DataField]
+    public float CloneSlownessTime = 1380;
+
+    /// <summary>
+    /// The modifier of the clones speed upon having the slowness effect
+    /// </summary>
+    [DataField]
+    public float CloneSlownessModifier = 0.7f;
+
+    /// <summary>
     /// The mob to spawn on emag.
     /// </summary>
     [DataField]
