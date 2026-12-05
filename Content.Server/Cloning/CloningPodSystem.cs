@@ -4,6 +4,7 @@ using Content.Server.Cloning.Components;
 using Content.Server.DeviceLinking.Systems;
 using Content.Server.EUI;
 using Content.Server.Fluids.EntitySystems;
+using Content.Server.Implants;
 using Content.Server.Materials;
 using Content.Server.Popups;
 using Content.Server.Power.EntitySystems;
@@ -20,6 +21,7 @@ using Content.Shared.Emag.Components;
 using Content.Shared.Emag.Systems;
 using Content.Shared.Examine;
 using Content.Shared.GameTicking;
+using Content.Shared.Implants;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs.Systems;
@@ -31,11 +33,19 @@ using Robust.Shared.Containers;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using Content.Shared.StatusEffectNew;
+using Content.Shared.Atmos.Rotting;
+using Content.Shared.Movement.Systems;
+using Content.Shared.Humanoid;
+
 
 namespace Content.Server.Cloning;
 
 public sealed partial class CloningPodSystem : EntitySystem
 {
+    public static readonly EntProtoId ForcedSleepEffect = "StatusEffectForcedSleeping";
+    public static readonly EntProtoId DrowsinessEffect = "StatusEffectDrowsiness";
+    public static readonly EntProtoId JobNetworkImplant = "JobNetworkImplant";
     [Dependency] private DeviceLinkSystem _signalSystem = default!;
     [Dependency] private IPlayerManager _playerManager = null!;
     [Dependency] private EuiManager _euiManager = null!;
@@ -57,6 +67,11 @@ public sealed partial class CloningPodSystem : EntitySystem
     [Dependency] private CloningSystem _cloning = default!;
     [Dependency] private EmagSystem _emag = default!;
     [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private SubdermalImplantSystem _subdermalImplant = default!;
+    [Dependency] private StatusEffectsSystem _statusEffects = default!;
+    [Dependency] private SharedRottingSystem _rotting = default!;
+    [Dependency] private MovementModStatusSystem _movementMod = default!;
+
 
     public readonly Dictionary<MindComponent, EntityUid> ClonesWaitingForMind = new();
     public readonly ProtoId<CloningSettingsPrototype> SettingsId = "CloningPod";
@@ -82,17 +97,35 @@ public sealed partial class CloningPodSystem : EntitySystem
         _signalSystem.EnsureSinkPorts(ent.Owner, ent.Comp.PodPort);
     }
 
-    internal void TransferMindToClone(EntityUid mindId, MindComponent mind)
+    internal void TransferMindToClone(EntityUid mindId, MindComponent mind, EntityUid targetEntity)
     {
-        if (!ClonesWaitingForMind.TryGetValue(mind, out var entity) ||
-            !Exists(entity) ||
-            !TryComp<MindContainerComponent>(entity, out var mindComp) ||
+        if (!TryComp<MindContainerComponent>(targetEntity, out var mindComp) ||
             mindComp.Mind != null)
             return;
 
-        _mindSystem.TransferTo(mindId, entity, ghostCheckOverride: true, mind: mind);
+        _mindSystem.TransferTo(mindId, targetEntity, ghostCheckOverride: true, mind: mind);
         _mindSystem.UnVisit(mindId, mind);
         ClonesWaitingForMind.Remove(mind);
+    }
+
+    //persistence 14
+    private void AddImplantToClone(EntityUid targetEntity)
+    {
+        //wouldnt want sentient animals to get job implants now would we
+        if (!HasComp<HumanoidProfileComponent>(targetEntity))
+            return;
+        _subdermalImplant.AddImplant(targetEntity, JobNetworkImplant);
+    }
+
+    //persistence 14
+    private void AddStatusEffectToClone(EntityUid targetEntity, float cloneSleepTime, float cloneDrowsyTime, float cloneSlownessTime, float cloneSlownessModifier)
+    {
+        _statusEffects.TryAddStatusEffectDuration(targetEntity, ForcedSleepEffect, TimeSpan.FromSeconds(cloneSleepTime));
+
+        _statusEffects.TryAddStatusEffectDuration(targetEntity, DrowsinessEffect, TimeSpan.FromSeconds(cloneDrowsyTime));
+
+        _movementMod.TryUpdateMovementSpeedModDuration(targetEntity, MovementModStatusSystem.CloningSlowdown, TimeSpan.FromSeconds(cloneSlownessTime), cloneSlownessModifier);
+
     }
 
     private void HandleMindAdded(EntityUid uid, BeingClonedComponent clonedComponent, MindAddedMessage message)
@@ -180,6 +213,15 @@ public sealed partial class CloningPodSystem : EntitySystem
 
         // end of biomass checks
 
+        // persistence 14 rot check
+        if (_rotting.IsRotten(bodyToClone))
+        {
+            if (clonePod.ConnectedConsole != null)
+                _chatSystem.TrySendInGameICMessage(clonePod.ConnectedConsole.Value, Loc.GetString("cloning-console-rot-error"), InGameICChatType.Speak, false);
+            return false;
+        }
+        // end of persistence 14 rot check
+
         // genetic damage checks
         if (TryComp<DamageableComponent>(bodyToClone, out var damageable) &&
             _damageable.GetAllDamage((bodyToClone, damageable)).DamageDict.TryGetValue("Cellular", out var cellularDmg))
@@ -214,7 +256,17 @@ public sealed partial class CloningPodSystem : EntitySystem
         cloneMindReturn.Parent = uid;
         _containerSystem.Insert(mob.Value, clonePod.BodyContainer);
         ClonesWaitingForMind.Add(mind, mob.Value);
-        _euiManager.OpenEui(new AcceptCloningEui(mindEnt, mind, this), client);
+
+        //note, accept screen is removed due to the removal of ghost roles in persistence14, keeping this and AcceptCloningEui.cs for now in case an implemntation may require it for another use case
+        //_euiManager.OpenEui(new AcceptCloningEui(mindEnt, mind, this), client);
+
+        ClonesWaitingForMind.TryGetValue(mind, out var entity);
+        if (mind != null && Exists(entity))
+        {
+            TransferMindToClone(mindEnt, mind, entity);
+            AddImplantToClone(entity);
+            AddStatusEffectToClone(entity, clonePod.CloneSleepTime, clonePod.CloneDrowsyTime, clonePod.CloneSlownessTime, clonePod.CloneSlownessModifier);
+        }
 
         UpdateStatus(uid, CloningPodStatus.NoMind, clonePod);
         AddComp<ActiveCloningPodComponent>(uid);
