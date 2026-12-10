@@ -29,7 +29,7 @@
   - type: Physics
     bodyType: Static
   - type: Rotatable
-    rotateWhileAnchored: true
+    rotateWhileAnchored: false
   - type: Thruster
     damage:
       types:
