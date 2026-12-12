@@ -94,7 +94,6 @@
   - CrewMonitoringComputerCircuitboard
   - MedicalRecordsComputerCircuitboard
   - BodyScannerComputerCircuitboard
-  - CloningConsoleComputerCircuitboard
 
 ## Dynamic
 
@@ -122,3 +121,7 @@
   - CryoPodMachineCircuitboard
   - BiomassReclaimerMachineCircuitboard
   - CrematoriumElectronics
+  - CloningPodMachineCircuitboard
+  - MedicalScannerMachineCircuitboard
+  - CloningConsoleComputerCircuitboard
+

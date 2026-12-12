@@ -29,7 +29,8 @@ namespace Content.Server.Cloning
                 return;
             }
 
-            _cloningPodSystem.TransferMindToClone(_mindId, _mind);
+            //old implentation of trasnfermindtoclone
+            //_cloningPodSystem.TransferMindToClone(_mindId, _mind);
             Close();
         }
     }
