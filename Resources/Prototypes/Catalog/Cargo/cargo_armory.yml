@@ -138,4 +138,24 @@
   cost: 9000
   category: cargoproduct-category-name-armory
   group: market2
+
+- type: cargoProduct
+  id: ArmoryPollock
+  icon:
+    sprite: Objects/Weapons/Guns/Pistols/pollock.rsi
+    state: icon
+  product: CrateArmoryPollock
+  cost: 2700
+  category: cargoproduct-category-name-armory
+  group: huntermarket
+
+- type: cargoProduct
+  id: ArmoryPsiBreaker
+  icon:
+    sprite: Objects/Weapons/Guns/Pistols/psibreaker.rsi
+    state: icon
+  product: CrateArmoryPsiBreaker
+  cost: 2700
+  category: cargoproduct-category-name-armory
+  group: huntermarket
 # endRegion
