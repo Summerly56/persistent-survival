@@ -24,6 +24,9 @@ namespace Content.Server.GameTicking
         [ViewVariables]
         private string? DiscordRoundEndRole { get; set; }
 
+        [ViewVariables]
+        private string? DiscordRoundStartRole { get; set; }
+
         private WebhookIdentifier? _webhookIdentifier;
 
         [ViewVariables]
@@ -70,6 +73,15 @@ namespace Content.Server.GameTicking
                 if (value == string.Empty)
                 {
                     DiscordRoundEndRole = null;
+                }
+            }, true);
+            Subs.CVar(_cfg, CCVars.DiscordRoundStartRoleWebhook, value =>
+            {
+                DiscordRoundStartRole = value;
+
+                if (value == string.Empty)
+                {
+                    DiscordRoundStartRole = null;
                 }
             }, true);
             Subs.CVar(_cfg, CCVars.RoundEndSoundCollection, value => RoundEndSoundCollection = value, true);
