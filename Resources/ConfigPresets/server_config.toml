@@ -127,6 +127,8 @@ ahelp_webhook = ""
 round_update_webhook = ""
 # Role ID to ping when the round ends.
 round_end_role = ""
+# Role ID to ping when the round starts.
+round_start_role = ""
 
 [adminlogs]
 # Name of the server within the admin logs.
