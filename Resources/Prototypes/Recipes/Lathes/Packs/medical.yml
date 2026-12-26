@@ -94,7 +94,6 @@
   - CrewMonitoringComputerCircuitboard
   - MedicalRecordsComputerCircuitboard
   - BodyScannerComputerCircuitboard
-  - CloningConsoleComputerCircuitboard
 
 ## Dynamic
 
@@ -111,6 +110,9 @@
   - LauncherSyringe
   - MiniSyringe
   - AdvancedJetInjector
+  - HandheldCrewMonitorEmpty
+  - Hypospray
+  - SyndiHypo
 
 - type: latheRecipePack
   id: MedicalBoards
@@ -119,3 +121,7 @@
   - CryoPodMachineCircuitboard
   - BiomassReclaimerMachineCircuitboard
   - CrematoriumElectronics
+  - CloningPodMachineCircuitboard
+  - MedicalScannerMachineCircuitboard
+  - CloningConsoleComputerCircuitboard
+

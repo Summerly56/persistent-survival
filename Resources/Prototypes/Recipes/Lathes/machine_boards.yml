@@ -265,6 +265,18 @@
   result: StasisBedMachineCircuitboard
   unlockUses: 4
 
+- type: latheRecipe
+  parent: [ BaseGoldCircuitboardRecipe, BaseMedicalMachineRecipeCategory ]
+  id: CloningPodMachineCircuitboard
+  result: CloningPodMachineCircuitboard
+  unlockUses: 1
+
+- type: latheRecipe
+  parent: [ BaseGoldCircuitboardRecipe, BaseMedicalMachineRecipeCategory ]
+  id: MedicalScannerMachineCircuitboard
+  result: MedicalScannerMachineCircuitboard
+  unlockUses: 1
+
 ## Science
 
 - type: latheRecipe
@@ -419,12 +431,6 @@
   unlockUses: 2
 
 - type: latheRecipe
-  parent: [ BaseCircuitboardRecipe, BaseSupplyMachineRecipeCategory ]
-  id: GyroscopeFloorMachineCircuitboard
-  result: GyroscopeFloorMachineCircuitboard
-  unlockUses: 2
-
-- type: latheRecipe
   parent: [ BaseGoldCircuitboardRecipe, BaseSupplyMachineRecipeCategory ]
   id: MiniGravityGeneratorCircuitboard
   result: MiniGravityGeneratorCircuitboard
@@ -449,6 +455,11 @@
   parent: [ BaseCircuitboardRecipe, BaseGeneralMachineRecipeCategory ]
   id: ReagentGrinderMachineCircuitboard
   result: ReagentGrinderMachineCircuitboard
+
+- type: latheRecipe
+  parent: [ BaseCircuitboardRecipe, BaseServiceMachineRecipeCategory ]
+  id: BeverageBrewerMachineCircuitboard
+  result: BeverageBrewerMachineCircuitboard
 
 - type: latheRecipe
   parent: [ BaseGoldCircuitboardRecipe, BaseGeneralMachineRecipeCategory ]

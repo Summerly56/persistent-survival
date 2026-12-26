@@ -542,8 +542,10 @@
       prototype: CloningPod
       stackRequirements:
         Manipulator: 4
-        Glass: 1
-        Cable: 1
+        Glass: 5
+        Cable: 3
+        Steel: 10
+        Phoron: 10
 
 - type: entity
   id: MedicalScannerMachineCircuitboard
@@ -963,19 +965,6 @@
     stackRequirements:
       Manipulator: 3
       Glass: 2
-
-- type: entity
-  id: GyroscopeFloorMachineCircuitboard
-  parent: BaseMachineCircuitboard
-  name: subfloor gyroscope machine board
-  components:
-  - type: Sprite
-    state: supply
-  - type: MachineBoard
-    prototype: GyroscopeFloor
-    stackRequirements:
-      Manipulator: 1
-      Glass: 1
 
 - type: entity
   id: PortableGeneratorSuperPacmanMachineCircuitboard
@@ -1518,7 +1507,23 @@
   - type: Sprite
     state: supply
   - type: MachineBoard
-    prototype: SalvageMagnet
+    prototype: SalvageMagnetAnchored
+    stackRequirements:
+      Manipulator: 4
+      Steel: 5
+      CableHV: 5
+      Cable: 2
+
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: ATMMachineCircuitBoard
+  name: ATM Bank machine board
+  description: A machine printed circuit board for an ATM Bank.
+  components:
+  - type: Sprite
+    state: service
+  - type: MachineBoard
+    prototype: ComputerBankATM
     stackRequirements:
       Manipulator: 4
       Steel: 5

@@ -14,6 +14,9 @@
     - id: PlushieKamryn
     - id: PlushieIsolde
     - id: PlushieDies
+    - id: PlushieRuby
+    - id: PlushieShalz
+    - id: PlushieEva
 
 - type: entity
   parent: MarkerBase

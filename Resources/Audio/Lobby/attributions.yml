@@ -85,3 +85,23 @@
   license: "CC-BY-3.0"
   copyright: "Welcome To The Threshold by mrjajkes"
   source: "https://www.youtube.com/watch?v=CSf3qnKjN44"
+
+- files: ["chollima.ogg"]
+  license: "CC-BY-NC-SA-3.0"
+  copyright: "Pochonbo Electronic Ensemble"
+  source: "https://goobstation.com"
+
+- files: ["CHUDSHIFT.ogg"]
+  license: "CC-BY-NC-SA-3.0"
+  copyright: "dannyy_uwu - CHUDSHIFT- deer destroyer"
+  source: "https://youtu.be/vbGYg9chpGY"
+
+- files: ["clownalwayswins.ogg"]
+  license: "CC-BY-NC-SA-3.0"
+  copyright: "Clown Always Wins by NИTRODE"
+  source: "https://www.youtube.com/watch?v=UkN2DQYRooA"
+
+- files: ["redsun.ogg"]
+  license: "CC-BY-NC-SA-4.0"
+  copyright: "Bluecometdude"
+  source: "https://soundcloud.com/bluecometdude/red-sun-in-the-sky-hq-and-extended"
