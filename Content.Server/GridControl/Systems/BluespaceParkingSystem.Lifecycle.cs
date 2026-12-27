@@ -368,7 +368,7 @@ public sealed partial class BluespaceParkingSystem : SharedBluespaceParkingSyste
                         foreach (var otherDock in otherDocks)
                         {
                             var (worldPosB, worldRotB) = _transform.GetWorldPositionRotation(otherDock);
-                            if (_dock.CanDock(thisDock, otherDock) || _dock.InAlignment(new MapCoordinates(worldPosA, mapId), worldRotA, new MapCoordinates(worldPosB, mapId), worldRotB, Angle.FromDegrees(45).Theta))
+                            if (_dock.CanDock(thisDock, otherDock) || _dock.InAlignment(new MapCoordinates(worldPosA, mapId), worldRotA, new MapCoordinates(worldPosB, mapId), worldRotB, Angle.FromDegrees(20).Theta))
                             {
                                 _dock.Dock(thisDock, otherDock);
                                 continue;
