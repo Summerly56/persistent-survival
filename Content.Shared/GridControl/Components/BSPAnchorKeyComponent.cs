@@ -63,8 +63,6 @@ public sealed partial class BSPAnchorKeyComponent : Component
 [Access(typeof(SharedBluespaceParkingSystem))]
 public sealed partial class BSPAnchorKeyUnparkingComponent : Component
 {
-    public Vector2 Origin { get; set; }
-    public Angle Rotation { get; set; }
 }
 
 public enum BSPState
