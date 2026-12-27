@@ -797,10 +797,12 @@ namespace Content.Server.GameTicking
                 if (_webhookIdentifier == null)
                     return;
 
-                var content = Loc.GetString("discord-round-notifications-new");
+                if (DiscordRoundStartRole == null)
+                    return;
+                var content = Loc.GetString("discord-round-notifications-new", ("roleId", DiscordRoundStartRole));
 
                 var payload = new WebhookPayload { Content = content };
-
+                payload.AllowedMentions.AllowRoleMentions();
                 await _discord.CreateMessage(_webhookIdentifier.Value, payload);
             }
             catch (Exception e)
