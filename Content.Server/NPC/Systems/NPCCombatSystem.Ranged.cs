@@ -1,11 +1,17 @@
 using Content.Server.NPC.Components;
 using Content.Shared.CombatMode;
 using Content.Shared.Interaction;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
+using Content.Shared.NPC.Systems;
 using Content.Shared.Physics;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
+using Microsoft.Extensions.ObjectPool;
 using Robust.Shared.Map;
 using Robust.Shared.Physics.Components;
+using Robust.Shared.Utility;
+using System.Numerics;
 
 namespace Content.Server.NPC.Systems;
 
@@ -13,12 +19,18 @@ public sealed partial class NPCCombatSystem
 {
     [Dependency] private SharedCombatModeSystem _combat = default!;
     [Dependency] private RotateToFaceSystem _rotate = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private NpcFactionSystem _npcFaction = default!;
 
     [Dependency] private EntityQuery<CombatModeComponent> _combatQuery = default!;
     [Dependency] private EntityQuery<NPCSteeringComponent> _steeringQuery = default!;
     [Dependency] private EntityQuery<RechargeBasicEntityAmmoComponent> _rechargeQuery = default!;
     [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
+    [Dependency] private EntityQuery<MobStateComponent> _mobStateQuery = default!;
+
+    private readonly ObjectPool<HashSet<EntityUid>> _entSetPool =
+        new DefaultObjectPool<HashSet<EntityUid>>(new SetPolicy<EntityUid>());
 
     // TODO: Don't predict for hitscan
     private const float ShootSpeed = 20f;
@@ -27,6 +39,9 @@ public sealed partial class NPCCombatSystem
     /// Cooldown on raycasting to check LOS.
     /// </summary>
     public const float UnoccludedCooldown = 0.2f;
+
+    // Radius around the line of fire to check for friendlies.
+    private const float FriendlyFireLineRadius = 0.5f;
 
     private void InitializeRanged()
     {
@@ -146,6 +161,24 @@ public sealed partial class NPCCombatSystem
                 continue;
             }
 
+            // Hold fire if we're too close to the target (e.g. grenadiers avoiding their own blast).
+            if (comp.MinRange > 0f && distance < comp.MinRange)
+            {
+                comp.ShootAccumulator = 0f;
+                comp.Status = CombatStatus.Normal;
+                continue;
+            }
+
+            // Hold fire if a friendly is in the line of fire.
+            comp.FriendlyInLine = HasFriendlyInLineOfFire(uid, xform.MapID, worldPos, targetPos);
+
+            if (comp.FriendlyInLine)
+            {
+                comp.ShootAccumulator = 0f;
+                comp.Status = CombatStatus.Normal;
+                continue;
+            }
+
             if (!oldInLos && comp.SoundTargetInLOS != null)
             {
                 _audio.PlayPvs(comp.SoundTargetInLOS, uid);
@@ -201,5 +234,50 @@ public sealed partial class NPCCombatSystem
 
             _gun.AttemptShoot(uid, gun, targetCordinates, comp.Target);
         }
+    }
+
+    // Checks if any friendly mob is in the line of fire between the shooter and its target.
+    private bool HasFriendlyInLineOfFire(EntityUid uid, MapId mapId, Vector2 from, Vector2 to)
+    {
+        var delta = to - from;
+        var lengthSq = delta.LengthSquared();
+
+        if (lengthSq <= 0.0001f)
+            return false;
+
+        var box = Box2.FromTwoPoints(from, to).Enlarged(FriendlyFireLineRadius);
+        var ents = _entSetPool.Get();
+        _lookup.GetEntitiesIntersecting(mapId, box, ents, LookupFlags.Uncontained);
+
+        var blocked = false;
+
+        foreach (var ent in ents)
+        {
+            if (ent == uid ||
+                !_mobStateQuery.TryGetComponent(ent, out var mobState) ||
+                mobState.CurrentState is MobState.Invalid or MobState.Dead ||
+                !_npcFaction.IsEntityFriendly(uid, ent))
+            {
+                continue;
+            }
+
+            var pos = _transform.GetWorldPosition(ent);
+            var offset = pos - from;
+            var t = Vector2.Dot(offset, delta) / lengthSq;
+
+            if (t <= 0f || t >= 1f)
+                continue;
+
+            var closest = from + delta * t;
+
+            if ((pos - closest).LengthSquared() > FriendlyFireLineRadius * FriendlyFireLineRadius)
+                continue;
+
+            blocked = true;
+            break;
+        }
+
+        _entSetPool.Return(ents);
+        return blocked;
     }
 }

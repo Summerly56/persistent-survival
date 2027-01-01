@@ -432,14 +432,15 @@ public sealed partial class PullingSystem : EntitySystem
         TryStopPull(pullerComp.Pulling.Value, pullableComp, user: player);
     }
 
-    public bool CanPull(EntityUid puller, EntityUid pullableUid, PullerComponent? pullerComp = null)
+    public bool CanPull(EntityUid puller, EntityUid pullableUid, PullerComponent? pullerComp = null, bool checkHands = true)
     {
         if (!Resolve(puller, ref pullerComp, false))
         {
             return false;
         }
 
-        if (pullerComp.NeedsHands
+        if (checkHands
+            && pullerComp.NeedsHands
             && !_handsSystem.TryGetEmptyHand(puller, out _)
             && pullerComp.Pulling == null)
         {

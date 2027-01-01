@@ -21,6 +21,7 @@ public sealed partial class NPCBlackboard : IEnumerable<KeyValuePair<string, obj
         {"BufferRange", 10f},
         {"FollowCloseRange", 3f},
         {"FollowRange", 7f},
+        {"GunMinRange", 0f},
         {"IdleRange", 7f},
         {"InteractRange", SharedInteractionSystem.InteractionRange},
         {"MaximumIdleTime", 7f},
@@ -325,6 +326,10 @@ public sealed partial class NPCBlackboard : IEnumerable<KeyValuePair<string, obj
     public const string PathfindKey = "MovementPathfind";
 
     public const string RotateSpeed = "RotateSpeed";
+
+    // Minimum distance to a ranged target before the NPC will start shooting.
+    public const string GunMinRange = "GunMinRange";
+
     public const string UtilityTarget = "UtilityTarget";
 
     private const string VisionRadius = "VisionRadius";

@@ -208,9 +208,9 @@ public abstract partial class SharedHandsSystem
             if (!ContainerSystem.CanRemove(entity, container))
                 return false;
 
-            if (_inventory.TryGetSlotEntity(uid, container.ID, out var slotEnt) &&
+            if (_inventory.TryGetSlotEntity(container.Owner, container.ID, out var slotEnt) &&
                 slotEnt == entity &&
-                !_inventory.CanUnequip(uid, entity, container.ID, out _))
+                !_inventory.CanUnequip(uid, container.Owner, container.ID, out _))
                 return false;
         }
 

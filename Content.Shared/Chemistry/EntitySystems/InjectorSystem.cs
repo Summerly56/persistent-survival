@@ -540,6 +540,45 @@ public sealed partial class InjectorSystem : EntitySystem
         return true;
     }
 
+    // Checks whether the injector has solution left to inject and is currently in an inject mode.
+    public bool HasInjectableContents(EntityUid injectorUid)
+    {
+        if (!TryComp<InjectorComponent>(injectorUid, out var injector))
+            return false;
+
+        if (!ProtoMan.Resolve(injector.ActiveModeProtoId, out var activeMode) ||
+            !activeMode.Behavior.HasFlag(InjectorBehavior.Inject))
+        {
+            return false;
+        }
+
+        return _solutionContainer.ResolveSolution(injectorUid, injector.SolutionName, ref injector.Solution, out var solution) &&
+               solution.Volume > 0;
+    }
+
+    // Immediately injects the injector's solution into a target mob, skipping the do-after. Used by NPCs.
+    public bool TryInjectImmediate(EntityUid injectorUid, EntityUid user, EntityUid target)
+    {
+        if (!TryComp<InjectorComponent>(injectorUid, out var injectorComp))
+            return false;
+
+        var injector = new Entity<InjectorComponent>(injectorUid, injectorComp);
+
+        if (!ProtoMan.Resolve(injector.Comp.ActiveModeProtoId, out var activeMode) ||
+            !activeMode.Behavior.HasFlag(InjectorBehavior.Inject))
+        {
+            return false;
+        }
+
+        if (!HasComp<BloodstreamComponent>(target) ||
+            !_solutionContainer.TryGetInjectableSolution(target, out var injectableSolution, out _))
+        {
+            return false;
+        }
+
+        return TryInject(injector, user, target, injectableSolution.Value, false);
+    }
+
     /// <summary>
     /// Attempt to draw reagents from a container.
     /// </summary>

@@ -12,17 +12,45 @@
 - type: utilityQuery
   id: NearbyAmmo
   query:
+    # Loose ammo, e.g. cartridges and shells.
     - !type:ComponentQuery
       components:
         - type: Ammo
         - type: Item
+    # Cartridges use a derived component, so query them explicitly as well.
+    # proto is a required field on CartridgeAmmoComponent, so supply a dummy value.
+    - !type:ComponentQuery
+      components:
+        - type: CartridgeAmmo
+          proto: BulletPistol
+        - type: Item
+    # Magazines and other ballistic ammo containers.
+    - !type:ComponentQuery
+      components:
+        - type: BallisticAmmoProvider
+        - type: Item
+    # Power cells for energy weapons.
+    - !type:ComponentQuery
+      components:
+        - type: Battery
+        - type: Item
+    # Guns themselves aren't ammo.
+    - !type:ComponentFilter
+      components:
+        - type: Gun
+      retainWithComp: false
   considerations:
     - !type:TargetAmmoMatchesCon
       curve: !type:BoolCurve
+    - !type:TargetAmmoCon
+      curve: !type:QuadraticCurve
+        slope: 1
+        exponent: 1
+        yOffset: 0
+        xOffset: 0
     - !type:TargetDistanceCon
       curve: !type:PresetCurve
         preset: TargetDistance
-    # TODO: Get ammo count.
     - !type:TargetAccessibleCon
       curve: !type:BoolCurve
 
@@ -253,6 +281,42 @@
     - !type:TargetAccessibleCon
       curve: !type:BoolCurve
     - !type:TargetInLOSOrCurrentCon
+      curve: !type:BoolCurve
+
+- type: utilityQuery
+  id: NearbyFinisherTargets
+  query:
+    - !type:NearbyHostilesQuery
+  considerations:
+    - !type:TargetIsCritCon
+      curve: !type:BoolCurve
+    - !type:TargetIsVisibleCon
+      curve: !type:BoolCurve
+    - !type:TurretTargetingCon
+      curve: !type:BoolCurve
+    - !type:TargetDistanceCon
+      curve: !type:PresetCurve
+        preset: TargetDistance
+    - !type:TargetAccessibleCon
+      curve: !type:BoolCurve
+    - !type:TargetInLOSOrCurrentCon
+      curve: !type:BoolCurve
+
+- type: utilityQuery
+  id: NearbyCritFriendlies
+  query:
+    - !type:NearbyCritFriendliesQuery
+    - !type:ComponentFilter
+      components:
+        - type: NPCRecentlyRescued
+      retainWithComp: false
+  considerations:
+    - !type:TargetIsCritOrDeadCon
+      curve: !type:BoolCurve
+    - !type:TargetDistanceCon
+      curve: !type:PresetCurve
+        preset: TargetDistance
+    - !type:TargetAccessibleCon
       curve: !type:BoolCurve
 
 #- type: utilityQuery

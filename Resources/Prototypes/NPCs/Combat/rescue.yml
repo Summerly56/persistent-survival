@@ -1,0 +1,54 @@
+# Drags a critically injured humanoid teammate away from combat.
+- type: htnCompound
+  id: RescueTeammateCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:UtilityOperator
+            proto: NearbyCritFriendlies
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            targetKey: TargetCoordinates
+            rangeKey: InteractRange
+
+        - !type:HTNPrimitiveTask
+          preconditions:
+            - !type:KeyExistsPrecondition
+              key: Target
+            - !type:TargetInRangePrecondition
+              targetKey: Target
+              rangeKey: InteractRange
+          operator: !type:StartPullOperator
+            targetKey: Target
+
+        - !type:HTNPrimitiveTask
+          operator: !type:PickRescueDestinationOperator
+            outputKey: RescueDestination
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            targetKey: RescueDestination
+            rangeKey: MovementRange
+
+        - !type:HTNPrimitiveTask
+          operator: !type:StopPullOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:EnsureComponentOperator
+            targetKey: Target
+            components:
+              - type: NPCRecentlyRescued
+
+        - !type:HTNPrimitiveTask
+          operator: !type:InjectTeammateOperator
+            targetKey: Target
+
+        - !type:HTNPrimitiveTask
+          operator: !type:ReviveTeammateOperator
+            targetKey: Target
+
+        - !type:HTNPrimitiveTask
+          operator: !type:UseBloodpackOperator
+            targetKey: Target

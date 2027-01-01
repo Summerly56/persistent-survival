@@ -33,11 +33,46 @@ public sealed partial class NPCJukeSystem : EntitySystem
     {
         if (component.JukeType == JukeType.AdjacentTile)
         {
-            if (_npcRangedQuery.TryGetComponent(uid, out var ranged) &&
-                ranged.Status == CombatStatus.NotInSight)
+            if (_npcRangedQuery.TryGetComponent(uid, out var ranged))
             {
-                component.TargetTile = null;
-                return;
+                if (ranged.Status == CombatStatus.NotInSight)
+                {
+                    component.TargetTile = null;
+                    return;
+                }
+
+                // Back away if we're too close to our target to shoot safely (e.g. grenadiers avoiding their own blast).
+                if (ranged.MinRange > 0f &&
+                    ranged.Target.IsValid() &&
+                    TryComp(ranged.Target, out TransformComponent? targetXform) &&
+                    targetXform.MapID == args.Transform.MapID)
+                {
+                    var targetPos = _transform.GetWorldPosition(targetXform);
+                    var toTarget = targetPos - args.WorldPosition;
+                    var distance = toTarget.Length();
+
+                    if (distance < ranged.MinRange)
+                    {
+                        var retreatWeight = distance <= args.Steering.Radius
+                            ? 1f
+                            : Math.Clamp((ranged.MinRange - distance) / ranged.MinRange, 0.25f, 1f);
+                        var retreatNorm = args.OffsetRotation.RotateVec(toTarget).Normalized();
+
+                        for (var i = 0; i < SharedNPCSteeringSystem.InterestDirections; i++)
+                        {
+                            var result = -Vector2.Dot(retreatNorm, NPCSteeringSystem.Directions[i]) * retreatWeight;
+
+                            if (result < 0f)
+                                continue;
+
+                            args.Steering.Interest[i] = MathF.Max(args.Steering.Interest[i], result);
+                        }
+
+                        component.TargetTile = null;
+                        args.Steering.CanSeek = false;
+                        return;
+                    }
+                }
             }
 
             if (_timing.CurTime < component.NextJuke)
