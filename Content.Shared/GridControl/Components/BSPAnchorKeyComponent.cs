@@ -62,8 +62,7 @@ public sealed partial class BSPAnchorKeyComponent : Component
 [RegisterComponent]
 [Access(typeof(SharedBluespaceParkingSystem))]
 public sealed partial class BSPAnchorKeyUnparkingComponent : Component
-{
-}
+{}
 
 public enum BSPState
 {
