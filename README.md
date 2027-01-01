@@ -22,5 +22,3 @@ Most assets are licensed under [CC-BY-SA 3.0](https://creativecommons.org/licens
 ## Contributions
 
 All contributions must follow our [Contribution Policy](docs/rules-contributing.md)
-
-If you're taking a look and wondering how our GitHub page is structured, check out [Persistence 14 GitHub Structure](docs/github-guidelines.md)
