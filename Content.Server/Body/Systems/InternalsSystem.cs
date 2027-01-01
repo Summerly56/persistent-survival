@@ -44,6 +44,12 @@ public sealed partial class InternalsSystem : SharedInternalsSystem
         ToggleInternals(uid, uid, force: false, component, ToggleMode.On);
     }
 
+    // Forces internals on or off without a do-after. Used by NPC auto-internals.
+    public bool TrySetInternals(EntityUid target, ToggleMode mode, InternalsComponent? internals = null)
+    {
+        return ToggleInternals(target, target, force: true, internals, mode);
+    }
+
     private void OnInhaleLocation(Entity<InternalsComponent> ent, ref InhaleLocationEvent args)
     {
         if (AreInternalsWorking(ent))

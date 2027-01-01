@@ -5,6 +5,8 @@ using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Movement.Pulling.Components;
+using Content.Shared.Movement.Pulling.Events;
 using Content.Shared.NPC;
 using Content.Shared.NPC.Systems;
 using Prometheus;
@@ -36,6 +38,10 @@ namespace Content.Server.NPC.Systems
         private int _maxUpdates;
 
         private int _count;
+
+        // Pull messages can be raised while HTNSystem is enumerating active NPCs, so sleep/wake is deferred until after that loop.
+        private readonly HashSet<EntityUid> _pullSleeping = new();
+        private readonly HashSet<EntityUid> _pullSleepCandidates = new();
 
         /// <inheritdoc />
         public override void Initialize()
@@ -152,13 +158,22 @@ namespace Content.Server.NPC.Systems
         {
             base.Update(frameTime);
 
-            if (!Enabled)
-                return;
+            if (Enabled)
+            {
+                // Add your system here.
+                _htn.UpdateNPC(ref _count, _maxUpdates, frameTime);
 
-            // Add your system here.
-            _htn.UpdateNPC(ref _count, _maxUpdates, frameTime);
+                ActiveGauge.Set(Count<ActiveNPCComponent>());
+            }
 
-            ActiveGauge.Set(Count<ActiveNPCComponent>());
+            ProcessPullSleep();
+        }
+
+        public override void Shutdown()
+        {
+            base.Shutdown();
+            _pullSleeping.Clear();
+            _pullSleepCandidates.Clear();
         }
 
         public void OnMobStateChange(EntityUid uid, HTNComponent component, MobStateChangedEvent args)
@@ -171,10 +186,77 @@ namespace Content.Server.NPC.Systems
                 case MobState.Alive:
                     WakeNPC(uid, component);
                     break;
+                // funky start, revived mobs enter Soft/HardCritical instead of Alive; wake them when they leave the dead state.
+                case MobState.SoftCritical:
+                case MobState.HardCritical:
+                    if (args.OldMobState == MobState.Dead)
+                        WakeNPC(uid, component);
+                    break;
+                // funky end
                 case MobState.Critical:
                 case MobState.Dead:
                     SleepNPC(uid, component);
                     break;
+            }
+        }
+
+        // Crit NPCs are put to sleep while being dragged so they don't crawl or fight the pull, and wake up once released.
+        public void OnNPCPullStarted(EntityUid uid, HTNComponent component, PullStartedMessage args)
+        {
+            if (args.PulledUid != uid)
+                return;
+
+            if (HasComp<ActorComponent>(uid))
+                return;
+
+            _pullSleepCandidates.Add(uid);
+        }
+
+        public void OnNPCPullStopped(EntityUid uid, HTNComponent component, PullStoppedMessage args)
+        {
+            if (args.PulledUid != uid)
+                return;
+
+            if (HasComp<ActorComponent>(uid))
+                return;
+
+            _pullSleepCandidates.Add(uid);
+        }
+
+        private void ProcessPullSleep()
+        {
+            if (_pullSleepCandidates.Count == 0)
+                return;
+
+            var candidates = new List<EntityUid>(_pullSleepCandidates);
+            _pullSleepCandidates.Clear();
+
+            foreach (var uid in candidates)
+            {
+                if (TerminatingOrDeleted(uid) || !TryComp<HTNComponent>(uid, out var htn))
+                {
+                    _pullSleeping.Remove(uid);
+                    continue;
+                }
+
+                var pulled = TryComp<PullableComponent>(uid, out var pullable) && pullable.Puller != null;
+
+                if (pulled)
+                {
+                    if (_mobState.IsCritical(uid) && IsAwake(uid, htn))
+                    {
+                        SleepNPC(uid, htn);
+                        _pullSleeping.Add(uid);
+                    }
+
+                    continue;
+                }
+
+                if (!_pullSleeping.Remove(uid))
+                    continue;
+
+                if (!_mobState.IsDead(uid) && !IsAwake(uid, htn))
+                    WakeNPC(uid, htn);
             }
         }
     }

@@ -3,6 +3,7 @@ using Content.Server.NPC.HTN.PrimitiveTasks;
 using Content.Server.NPC.Systems;
 using Content.Shared.Administration;
 using Content.Shared.Mobs;
+using Content.Shared.Movement.Pulling.Events;
 using Content.Shared.NPC;
 using JetBrains.Annotations;
 using Robust.Shared.CPUJob.JobQueues;
@@ -42,6 +43,8 @@ public sealed partial class HTNSystem : EntitySystem
         _mapQuery = GetEntityQuery<WorldControllerComponent>();
         _loadedQuery = GetEntityQuery<LoadedChunkComponent>();
         SubscribeLocalEvent<HTNComponent, MobStateChangedEvent>(_npc.OnMobStateChange);
+        SubscribeLocalEvent<HTNComponent, PullStartedMessage>(_npc.OnNPCPullStarted);
+        SubscribeLocalEvent<HTNComponent, PullStoppedMessage>(_npc.OnNPCPullStopped);
         SubscribeLocalEvent<HTNComponent, MapInitEvent>(_npc.OnNPCMapInit);
         SubscribeLocalEvent<HTNComponent, ComponentStartup>(_npc.OnNPCStartup);
         SubscribeLocalEvent<HTNComponent, PlayerAttachedEvent>(_npc.OnPlayerNPCAttach);

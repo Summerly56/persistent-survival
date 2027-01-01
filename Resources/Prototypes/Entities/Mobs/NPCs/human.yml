@@ -27,7 +27,7 @@
     - type: MobMover
     - type: HTN
       rootTask:
-        task: SimpleHumanoidHostileCompound
+        task: HumanoidHostileCompound
 
 - type: entity
   name: spirate
@@ -45,7 +45,7 @@
   - type: MobMover
   - type: HTN
     rootTask:
-      task: SimpleHumanoidHostileCompound
+      task: HumanoidHostileCompound
 
 - type: entity
   name: syndicate footsoldier
@@ -62,7 +62,7 @@
     - type: MobMover
     - type: HTN
       rootTask:
-        task: SimpleHumanoidHostileCompound
+        task: HumanoidHostileCompound
 
 - type: entity
   name: syndicate shuttle pilot

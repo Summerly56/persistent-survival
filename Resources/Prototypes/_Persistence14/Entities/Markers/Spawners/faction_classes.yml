@@ -1,0 +1,96 @@
+# Per-class spawners for the CC/NT and Syndicate AI factions.
+- type: entity
+  abstract: true
+  parent: MarkerBase
+  id: SpawnMobAIClassBase
+  name: AI class spawner
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: Mobs/Species/Human/parts.rsi
+      state: full
+    - state: ai
+
+# CC / NanoTrasen
+- type: entity
+  name: nanotrasen trooper spawner
+  parent: SpawnMobAIClassBase
+  id: SpawnMobNanoTrasenTrooper
+  components:
+  - type: ConditionalSpawner
+    prototypes:
+    - MobNanoTrasenTrooper
+
+- type: entity
+  name: nanotrasen rifleman spawner
+  parent: SpawnMobAIClassBase
+  id: SpawnMobNanoTrasenRifleman
+  components:
+  - type: ConditionalSpawner
+    prototypes:
+    - MobNanoTrasenRifleman
+
+- type: entity
+  name: nanotrasen grenadier spawner
+  parent: SpawnMobAIClassBase
+  id: SpawnMobNanoTrasenGrenadier
+  components:
+  - type: ConditionalSpawner
+    prototypes:
+    - MobNanoTrasenGrenadier
+
+- type: entity
+  name: nanotrasen combat medic spawner
+  parent: SpawnMobAIClassBase
+  id: SpawnMobNanoTrasenCombatMedic
+  components:
+  - type: ConditionalSpawner
+    prototypes:
+    - MobNanoTrasenCombatMedic
+
+- type: entity
+  name: nanotrasen squad leader spawner
+  parent: SpawnMobAIClassBase
+  id: SpawnMobNanoTrasenSquadLeader
+  components:
+  - type: ConditionalSpawner
+    prototypes:
+    - MobNanoTrasenSquadLeader
+
+# Syndicate
+- type: entity
+  name: syndicate rifleman spawner
+  parent: SpawnMobAIClassBase
+  id: SpawnMobSyndicateRifleman
+  components:
+  - type: ConditionalSpawner
+    prototypes:
+    - MobSyndicateRifleman
+
+- type: entity
+  name: syndicate grenadier spawner
+  parent: SpawnMobAIClassBase
+  id: SpawnMobSyndicateGrenadier
+  components:
+  - type: ConditionalSpawner
+    prototypes:
+    - MobSyndicateGrenadier
+
+- type: entity
+  name: syndicate combat medic spawner
+  parent: SpawnMobAIClassBase
+  id: SpawnMobSyndicateCombatMedic
+  components:
+  - type: ConditionalSpawner
+    prototypes:
+    - MobSyndicateCombatMedic
+
+- type: entity
+  name: syndicate squad leader spawner
+  parent: SpawnMobAIClassBase
+  id: SpawnMobSyndicateSquadLeader
+  components:
+  - type: ConditionalSpawner
+    prototypes:
+    - MobSyndicateSquadLeader

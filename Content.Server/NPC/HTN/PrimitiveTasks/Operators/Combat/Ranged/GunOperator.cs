@@ -66,6 +66,7 @@ public sealed partial class GunOperator : HTNOperator, IHtnConditionalShutdown
         var ranged = _entManager.EnsureComponent<NPCRangedCombatComponent>(blackboard.GetValue<EntityUid>(NPCBlackboard.Owner));
         ranged.Target = blackboard.GetValue<EntityUid>(TargetKey);
         ranged.UseOpaqueForLOSChecks = UseOpaqueForLOSChecks;
+        ranged.MinRange = blackboard.GetValueOrDefault<float>(NPCBlackboard.GunMinRange, _entManager);
 
         if (blackboard.TryGetValue<float>(NPCBlackboard.RotateSpeed, out var rotSpeed, _entManager))
         {

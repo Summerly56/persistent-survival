@@ -14,6 +14,10 @@ public sealed partial class NPCRangedCombatComponent : Component
     [ViewVariables]
     public CombatStatus Status = CombatStatus.Normal;
 
+    // Don't start shooting closer than this. Used by grenadiers so they don't catch themselves in their own blast.
+    [ViewVariables(VVAccess.ReadWrite)]
+    public float MinRange;
+
     // Most of the below is to deal with turrets.
 
     /// <summary>
@@ -38,6 +42,10 @@ public sealed partial class NPCRangedCombatComponent : Component
     /// </summary>
     [ViewVariables(VVAccess.ReadWrite)]
     public bool TargetInLOS = false;
+
+    // Is a friendly currently in the line of fire towards the target.
+    [ViewVariables]
+    public bool FriendlyInLine = false;
 
     /// <summary>
     /// If true, only opaque objects will block line of sight.

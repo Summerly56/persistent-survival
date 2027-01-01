@@ -6,28 +6,38 @@ using Content.Server.NPC.Queries.Curves;
 using Content.Server.NPC.Queries.Queries;
 using Content.Server.Nutrition.Components;
 using Content.Shared.Atmos.Components;
+using Content.Shared.Atmos.Rotting;
 using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Examine;
 using Content.Shared.Fluids.Components;
+using Content.Shared.Humanoid;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Movement.Pulling.Systems;
+using Content.Shared.NPC.Components;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Nutrition.EntitySystems;
+using Content.Shared.Power;
+using Content.Shared.Power.Components;
 using Content.Shared.Stealth;
 using Content.Shared.Stealth.Components;
 using Content.Shared.Storage.Components;
 using Content.Shared.Stunnable;
 using Content.Shared.Temperature.Components;
 using Content.Shared.Tools.Systems;
+using Content.Shared.Traits.Assorted;
 using Content.Shared.Turrets;
 using Content.Shared.Weapons.Melee;
+using Content.Shared.Weapons.Ranged;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared.Weapons.Ranged.Systems;
 using Content.Shared.Whitelist;
 using Microsoft.Extensions.ObjectPool;
 using Robust.Server.Containers;
@@ -51,6 +61,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private NpcFactionSystem _npcFaction = default!;
     [Dependency] private PuddleSystem _puddle = default!;
+    [Dependency] private PullingSystem _pulling = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedSolutionContainerSystem _solutions = default!;
     [Dependency] private WeldableSystem _weldable = default!;
@@ -59,8 +70,12 @@ public sealed partial class NPCUtilitySystem : EntitySystem
     [Dependency] private MobThresholdSystem _thresholdSystem = default!;
     [Dependency] private TurretTargetSettingsSystem _turretTargetSettings = default!;
     [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private ItemSlotsSystem _slots = default!;
     [Dependency] private SatiationSystem _satiation = default!;
+    [Dependency] private SharedGunSystem _gun = default!;
     [Dependency] private SharedStealthSystem _stealth = default!;
+    [Dependency] private InjectorSystem _injector = default!;
+    [Dependency] private SharedRottingSystem _rotting = default!;
 
     [Dependency] private EntityQuery<PuddleComponent> _puddleQuery; // Persistence
     [Dependency] private EntityQuery<TransformComponent> _xformQuery; // Persistence
@@ -256,19 +271,9 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             }
             case TargetAmmoMatchesCon:
             {
-                if (!blackboard.TryGetValue(NPCBlackboard.ActiveHand, out string? activeHand, EntityManager) ||
-                    !_hands.TryGetHeldItem(owner, activeHand, out var heldEntity) ||
-                    !TryComp<BallisticAmmoProviderComponent>(heldEntity, out var heldGun))
-                {
-                    return 0f;
-                }
-
-                if (_whitelistSystem.IsWhitelistFailOrNull(heldGun.Whitelist, targetUid))
-                {
-                    return 0f;
-                }
-
-                return 1f;
+                return NPCReloadHelper.TryGetReloadTarget(owner, targetUid, EntityManager, _hands, _slots, _gun, out _, out _)
+                    ? 1f
+                    : 0f;
             }
             case TargetDistanceCon:
             {
@@ -299,8 +304,39 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             }
             case TargetAmmoCon:
             {
-                if (!HasComp<GunComponent>(targetUid))
+                // Loose ammunition (cartridges, shells, etc.).
+                // CartridgeAmmoComponent derives from AmmoComponent but is its own component type,
+                // so HasComp<AmmoComponent> won't match cartridges.
+                if (TryComp<CartridgeAmmoComponent>(targetUid, out var cartridge))
+                {
+                    return cartridge.Spent ? 0f : 1f;
+                }
+
+                if (HasComp<AmmoComponent>(targetUid))
+                {
+                    return 1f;
+                }
+
+                // Power cells store their charge on a battery component.
+                if (!HasComp<GunComponent>(targetUid) && HasComp<BatteryComponent>(targetUid))
+                {
+                    var chargeEv = new GetChargeEvent();
+                    RaiseLocalEvent(targetUid, ref chargeEv);
+
+                    if (chargeEv.MaxCharge <= 0f)
+                        return 0f;
+
+                    return Math.Clamp(chargeEv.CurrentCharge / chargeEv.MaxCharge, 0f, 1f);
+                }
+
+                // Guns and ammo providers (e.g. magazines) report their remaining ammo via GetAmmoCountEvent.
+                if (!HasComp<GunComponent>(targetUid) &&
+                    !HasComp<MagazineAmmoProviderComponent>(targetUid) &&
+                    !HasComp<BallisticAmmoProviderComponent>(targetUid) &&
+                    !HasComp<BatteryAmmoProviderComponent>(targetUid))
+                {
                     return 0f;
+                }
 
                 var ev = new GetAmmoCountEvent();
                 RaiseLocalEvent(targetUid, ref ev);
@@ -312,7 +348,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
                 if (ev.Capacity == 0)
                     return 1f;
 
-                return (float)ev.Count / ev.Capacity;
+                return Math.Clamp((float)ev.Count / ev.Capacity, 0f, 1f);
             }
             case TargetHealthCon con:
             {
@@ -356,6 +392,10 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             case TargetIsCritCon:
             {
                 return _mobState.IsCritical(targetUid) ? 1f : 0f;
+            }
+            case TargetIsCritOrDeadCon:
+            {
+                return _mobState.IsCritical(targetUid) || _mobState.IsDead(targetUid) ? 1f : 0f;
             }
             case TargetIsDeadCon:
             {
@@ -501,6 +541,41 @@ public sealed partial class NPCUtilitySystem : EntitySystem
                     {
                         entities.Add(ent);
                     }
+                    break;
+                }
+            case NearbyCritFriendliesQuery:
+                {
+                    var mapPos = _transform.GetMapCoordinates(owner, xform: Transform(owner));
+                    var canReviveDead = NPCRescueHelper.CanReviveDead(owner, EntityManager);
+
+                    foreach (var ent in _lookup.GetEntitiesInRange<NpcFactionMemberComponent>(mapPos, vision))
+                    {
+                        if (ent.Owner == owner)
+                            continue;
+
+                        if (!HasComp<HumanoidProfileComponent>(ent.Owner))
+                            continue;
+
+                        var isCritical = _mobState.IsCritical(ent.Owner);
+                        var isDead = _mobState.IsDead(ent.Owner);
+
+                        // Dead friendlies are only worth dragging off if we can actually revive them.
+                        if (!isCritical && !(isDead && canReviveDead))
+                            continue;
+
+                        if (isDead && (_rotting.IsRotten(ent.Owner) || HasComp<UnrevivableComponent>(ent.Owner)))
+                            continue;
+
+                        if (!_npcFaction.IsEntityFriendly(owner, ent.Owner))
+                            continue;
+
+                        var puller = _pulling.GetPuller(ent.Owner);
+                        if (puller != null && puller != owner)
+                            continue;
+
+                        entities.Add(ent.Owner);
+                    }
+
                     break;
                 }
             case ComponentQueryAny compQueryAny: // Persistence: Firebots can target reagent fires

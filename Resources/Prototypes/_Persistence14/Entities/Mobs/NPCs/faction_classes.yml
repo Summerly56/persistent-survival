@@ -1,0 +1,114 @@
+# CC/NT AI humanoid trooper and per-class variants. Loadouts only; no stat changes.
+- type: entity
+  name: nanotrasen trooper
+  parent: MobHuman
+  id: MobNanoTrasenTrooper
+  components:
+  - type: NpcFactionMember
+    factions:
+    - NanoTrasen
+  - type: Loadout
+    prototypes:
+    - NTRiflemanGear
+  - type: InputMover
+  - type: MobMover
+  - type: AutoEquipHardsuitHelmet
+  - type: NPCAutoInternals
+  - type: HTN
+    rootTask:
+      task: HumanoidHostileCompound
+
+- type: entity
+  name: nanotrasen rifleman
+  parent: MobNanoTrasenTrooper
+  id: MobNanoTrasenRifleman
+  components:
+  - type: Loadout
+    prototypes:
+    - NTRiflemanGear
+
+- type: entity
+  name: nanotrasen grenadier
+  parent: MobNanoTrasenTrooper
+  id: MobNanoTrasenGrenadier
+  components:
+  - type: HTN
+    rootTask:
+      task: HumanoidHostileCompound
+    blackboard:
+      # Stay clear of the grenade blast radius before firing.
+      GunMinRange: !type:Single
+        6
+  - type: Loadout
+    prototypes:
+    - NTGrenadierGear
+
+- type: entity
+  name: nanotrasen combat medic
+  parent: MobNanoTrasenTrooper
+  id: MobNanoTrasenCombatMedic
+  components:
+  - type: Loadout
+    prototypes:
+    - NTCombatMedicGear
+
+- type: entity
+  name: nanotrasen squad leader
+  parent: MobNanoTrasenTrooper
+  id: MobNanoTrasenSquadLeader
+  components:
+  - type: Loadout
+    prototypes:
+    - NTSquadLeaderGear
+
+# Syndicate per-class variants of the footsoldier.
+- type: entity
+  name: syndicate rifleman
+  parent: MobSyndicateFootsoldier
+  id: MobSyndicateRifleman
+  components:
+  - type: AutoEquipHardsuitHelmet
+  - type: NPCAutoInternals
+  - type: Loadout
+    prototypes:
+    - SyndicateRiflemanGear
+
+- type: entity
+  name: syndicate grenadier
+  parent: MobSyndicateFootsoldier
+  id: MobSyndicateGrenadier
+  components:
+  - type: HTN
+    rootTask:
+      task: HumanoidHostileCompound
+    blackboard:
+      # Stay clear of the grenade blast radius before firing.
+      GunMinRange: !type:Single
+        6
+  - type: AutoEquipHardsuitHelmet
+  - type: NPCAutoInternals
+  - type: Loadout
+    prototypes:
+    - SyndicateGrenadierGear
+
+- type: entity
+  name: syndicate combat medic
+  parent: MobSyndicateFootsoldier
+  id: MobSyndicateCombatMedic
+  components:
+  - type: AutoEquipHardsuitHelmet
+  - type: NPCAutoInternals
+  - type: Loadout
+    prototypes:
+    - SyndicateCombatMedicGear
+
+- type: entity
+  name: syndicate squad leader
+  parent: MobSyndicateFootsoldier
+  id: MobSyndicateSquadLeader
+  components:
+  - type: AutoEquipHardsuitHelmet
+  - type: NPCAutoInternals
+  - type: Loadout
+    prototypes:
+    - SyndicateSquadLeaderGear

@@ -1,0 +1,281 @@
+# AI faction class loadouts: CC/NT (ERT hardsuits) and Syndicate (blood-red hardsuits).
+# Pure startingGear loadouts - no stat modifications.
+
+# CC / NanoTrasen
+- type: startingGear
+  id: NTRiflemanGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitERTSecurity
+    back: ClothingBackpackERTSecurity
+    shoes: ClothingShoesBootsMagERT
+    mask: ClothingMaskGasERT
+    eyes: ClothingEyesHudSecurity
+    gloves: ClothingHandsGlovesCombat
+    outerClothing: ClothingOuterHardsuitERTSecurity
+    id: ERTSecurityPDA
+    ears: ClothingHeadsetAltCentCom
+    belt: ClothingBeltMilitaryWebbingERT
+    pocket1: DoubleEmergencyOxygenTankFilled
+    pocket2: CombatKnife
+    suitstorage: WeaponRifleLecter
+  storage:
+    back:
+    - MedkitCombatFilled
+    - MagazineRifle
+    - MagazineRifle
+    - MagazineRifle
+    - MagazineRifle
+    belt:
+    - WeaponPistolMk58
+    - MagazinePistol
+    - MagazinePistol
+    - CrowbarRed
+    - CombatMedipen
+
+- type: startingGear
+  id: NTGrenadierGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitERTSecurity
+    back: ClothingBackpackERTSecurity
+    shoes: ClothingShoesBootsMagERT
+    mask: ClothingMaskGasERT
+    eyes: ClothingEyesHudSecurity
+    gloves: ClothingHandsGlovesCombat
+    outerClothing: ClothingOuterHardsuitERTSecurity
+    id: ERTSecurityPDA
+    ears: ClothingHeadsetAltCentCom
+    belt: ClothingBeltMilitaryWebbingERT
+    pocket1: DoubleEmergencyOxygenTankFilled
+    pocket2: CombatKnife
+    suitstorage: WeaponLauncherChinaLake
+  storage:
+    back:
+    - MedkitCombatFilled
+    - GrenadeFrag
+    - GrenadeFrag
+    - GrenadeFrag
+    - GrenadeFrag
+    - GrenadeBlast
+    - GrenadeBlast
+    belt:
+    - WeaponPistolMk58
+    - MagazinePistol
+    - MagazinePistol
+    - CrowbarRed
+    - CombatMedipen
+
+- type: startingGear
+  id: NTCombatMedicGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitERTMedic
+    back: ClothingBackpackERTMedical
+    shoes: ClothingShoesBootsMagERT
+    mask: ClothingMaskGasERT
+    eyes: ClothingEyesHudMedical
+    gloves: ClothingHandsGlovesCombat
+    outerClothing: ClothingOuterHardsuitERTMedical
+    id: ERTMedicPDA
+    ears: ClothingHeadsetAltCentCom
+    belt: ClothingBeltMilitaryWebbingERT
+    pocket1: HandheldHealthAnalyzer
+    pocket2: DoubleEmergencyOxygenTankFilled
+    suitstorage: WeaponRifleLecter
+  storage:
+    back:
+    - DefibrillatorCompact
+    - MedkitCombatFilled
+    - EmergencyMedipen
+    - EmergencyMedipen
+    - BurnAutoInjector
+    - BurnAutoInjector
+    - MagazineRifle
+    - MagazineRifle
+    - MagazineRifle
+    - MagazineRifle
+    - PunctAutoInjector
+    - PunctAutoInjector
+    - PunctAutoInjector
+    - PunctAutoInjector
+    - Bloodpack
+    - Bloodpack
+    belt:
+    - WeaponPistolMk58
+    - MagazinePistol
+    - MagazinePistol
+    - CrowbarRed
+    - CombatMedipen
+    - CombatMedipen
+    - CombatMedipen
+    - PunctAutoInjector
+    - CombatKnife
+
+- type: startingGear
+  id: NTSquadLeaderGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitERTLeader
+    back: ClothingBackpackERTLeader
+    shoes: ClothingShoesBootsMagERT
+    mask: ClothingMaskGasERT
+    eyes: ClothingEyesHudMedSec
+    neck: Whistle
+    gloves: ClothingHandsGlovesCombat
+    outerClothing: ClothingOuterHardsuitERTLeader
+    id: ERTLeaderPDA
+    ears: ClothingHeadsetAltCentCom
+    belt: ClothingBeltMilitaryWebbingERT
+    pocket1: DoubleEmergencyOxygenTankFilled
+    pocket2: CombatKnife
+    suitstorage: WeaponRifleLecterXL8
+  storage:
+    back:
+    - MedkitCombatFilled
+    - MagazineRifle
+    - MagazineRifle
+    - MagazineRifle
+    - MagazineRifle
+    belt:
+    - WeaponPistolN1984
+    - MagazineMagnum
+    - MagazineMagnum
+    - CrowbarRed
+    - CombatMedipen
+    - CombatMedipen
+
+# Syndicate
+- type: startingGear
+  id: SyndicateRiflemanGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitOperative
+    back: ClothingBackpackDuffelSyndicate
+    shoes: ClothingShoesBootsCombatFilled
+    mask: ClothingMaskGasSyndicate
+    eyes: ClothingEyesHudSyndicate
+    gloves: ClothingHandsGlovesCombat
+    outerClothing: ClothingOuterHardsuitSyndie
+    id: SyndiOperativePDA
+    ears: ClothingHeadsetAltSyndicate
+    belt: ClothingBeltMilitaryWebbing
+    pocket1: DoubleEmergencyOxygenTankFilled
+    pocket2: CombatKnife
+    suitstorage: WeaponRifleAk
+  storage:
+    back:
+    - MedkitCombatFilled
+    - MagazineLightRifle
+    - MagazineLightRifle
+    - MagazineLightRifle
+    - MagazineLightRifle
+    belt:
+    - WeaponPistolViper
+    - MagazinePistol
+    - MagazinePistol
+    - CrowbarRed
+    - CombatMedipen
+
+- type: startingGear
+  id: SyndicateGrenadierGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitOperative
+    back: ClothingBackpackDuffelSyndicate
+    shoes: ClothingShoesBootsCombatFilled
+    mask: ClothingMaskGasSyndicate
+    eyes: ClothingEyesHudSyndicate
+    gloves: ClothingHandsGlovesCombat
+    outerClothing: ClothingOuterHardsuitSyndie
+    id: SyndiOperativePDA
+    ears: ClothingHeadsetAltSyndicate
+    belt: ClothingBeltMilitaryWebbing
+    pocket1: DoubleEmergencyOxygenTankFilled
+    pocket2: CombatKnife
+    suitstorage: WeaponLauncherChinaLake
+  storage:
+    back:
+    - MedkitCombatFilled
+    - GrenadeFrag
+    - GrenadeFrag
+    - GrenadeFrag
+    - GrenadeFrag
+    - GrenadeBlast
+    - GrenadeBlast
+    belt:
+    - WeaponPistolViper
+    - MagazinePistol
+    - MagazinePistol
+    - CrowbarRed
+    - CombatMedipen
+
+- type: startingGear
+  id: SyndicateCombatMedicGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitOperative
+    back: ClothingBackpackDuffelMedical
+    shoes: ClothingShoesBootsMagSyndie
+    mask: ClothingMaskGasSyndicate
+    eyes: ClothingEyesHudMedical
+    gloves: ClothingHandsGlovesCombat
+    outerClothing: ClothingOuterHardsuitSyndieMedic
+    id: SyndiCorpsmanPDA
+    ears: ClothingHeadsetAltSyndicate
+    belt: ClothingBeltMilitaryWebbingMed
+    pocket1: HandheldHealthAnalyzer
+    pocket2: DoubleEmergencyOxygenTankFilled
+    suitstorage: WeaponSubMachineGunC20r
+  storage:
+    back:
+    - DefibrillatorCompact
+    - MedkitCombatFilled
+    - EmergencyMedipen
+    - EmergencyMedipen
+    - BurnAutoInjector
+    - BurnAutoInjector
+    - MagazinePistolSubMachineGun
+    - MagazinePistolSubMachineGun
+    - MagazinePistolSubMachineGun
+    - PunctAutoInjector
+    - PunctAutoInjector
+    - PunctAutoInjector
+    - Bloodpack
+    - Bloodpack
+    belt:
+    - CrowbarRed
+    - CombatMedipen
+    - CombatMedipen
+    - CombatMedipen
+    - PunctAutoInjector
+    - PunctAutoInjector
+    - WeaponPistolViper
+    - MagazinePistol
+    - MagazinePistol
+    - CombatKnife
+
+- type: startingGear
+  id: SyndicateSquadLeaderGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitOperative
+    back: ClothingBackpackDuffelSyndicate
+    shoes: ClothingShoesBootsCombatFilled
+    mask: ClothingMaskGasSyndicate
+    eyes: ClothingEyesHudSyndicate
+    neck: SyndicateWhistle
+    gloves: ClothingHandsGlovesCombat
+    outerClothing: ClothingOuterHardsuitSyndieCommander
+    id: SyndiCommanderPDA
+    ears: ClothingHeadsetAltSyndicate
+    belt: ClothingBeltMilitaryWebbing
+    pocket1: DoubleEmergencyOxygenTankFilled
+    pocket2: EnergySword
+    suitstorage: WeaponRifleAk
+  storage:
+    back:
+    - MedkitCombatFilled
+    - MagazineLightRifle
+    - MagazineLightRifle
+    - MagazineLightRifle
+    - MagazineLightRifle
+    belt:
+    - WeaponPistolViper
+    - MagazinePistol
+    - MagazinePistol
+    - CrowbarRed
+    - CombatMedipen
+    - CombatMedipen
