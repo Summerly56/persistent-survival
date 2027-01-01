@@ -1,13 +1,12 @@
 <div class="header" align="center">  
-<img src="persistence-logo.webp" alt="Persistence Logo" width="200"></div>
 
-Space Station 14 Persistence is a fork of Space Station 14.
+Persistent Survival is a fork of [SS14-Persistence](https://github.com/michaelchessall/SS14-Persistence)
 
 ## Links
 
 <div class="header" align="center">  
 
-[Discord](https://discord.ss14.io/) 
+[Discord](https://discord.gg/MSTr7f9DHW) 
 
 </div>
 
